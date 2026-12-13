@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import AdminLayout from './layouts/AdminLayout';
+import PrivateRoute from './routes/PrivateRoute';
 import MenuPage from './pages/MenuPage';
 import LoginPage from './pages/LoginPage';
 import PlatosAdminPage from './pages/admin/PlatosAdminPage';
@@ -14,9 +15,11 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
       </Route>
 
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<Navigate to="platos" replace />} />
-        <Route path="platos" element={<PlatosAdminPage />} />
+      <Route element={<PrivateRoute />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="platos" replace />} />
+          <Route path="platos" element={<PlatosAdminPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
