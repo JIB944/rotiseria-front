@@ -18,3 +18,5 @@ export interface Plato {
   dias: Dia[];
   activo: boolean;
 }
+
+export type EstadoFiltro = 'todos' | 'activos' | 'inactivos';
