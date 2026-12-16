@@ -154,7 +154,7 @@ function PlatosAdminPage() {
         <p className="mt-8 text-center text-stone-600">No hay platos para mostrar.</p>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-xl border border-stone-200 bg-white">
-          <table className="w-full min-w-[760px] text-left text-sm">
+          <table className="w-full min-w-190 text-left text-sm">
             <thead className="bg-stone-50 text-stone-600">
               <tr>
                 <th className="px-4 py-3 font-medium">Plato</th>
