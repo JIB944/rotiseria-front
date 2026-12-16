@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import ConfirmModal from '../../components/ConfirmModal';
 import {
@@ -29,7 +30,8 @@ function PlatosAdminPage() {
   const [recarga, setRecarga] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const location = useLocation();
+  const [aviso, setAviso] = useState<string | null>((location.state as { aviso?: string } | null)?.aviso ?? null,);
   const [accion, setAccion] = useState<Accion | null>(null);
   const [procesando, setProcesando] = useState(false);
 
@@ -111,7 +113,15 @@ function PlatosAdminPage() {
 
   return (
     <section>
-      <h1 className="text-2xl font-bold">Platos</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Platos</h1>
+        <Link
+          to="/admin/platos/nuevo"
+          className="rounded-md bg-amber-700 px-4 py-2 text-sm font-medium text-white hover:bg-amber-800"
+        >
+          Nuevo plato
+        </Link>
+      </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {filtros.map((filtro) => (
@@ -199,6 +209,9 @@ function PlatosAdminPage() {
                           Restaurar
                         </button>
                       )}
+                      <Link to={`/admin/platos/${plato._id}/editar`} className={botonNeutro}>
+                        Editar
+                      </Link>
                       <button
                         type="button"
                         onClick={() => setAccion({ tipo: 'eliminar', plato })}

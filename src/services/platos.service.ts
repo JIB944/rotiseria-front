@@ -1,5 +1,5 @@
 import { api } from '../api/axios';
-import type { Categoria, EstadoFiltro, Plato } from '../types/plato';
+import type { Categoria, EstadoFiltro, Plato, PlatoFormData  } from '../types/plato';
 
 // ---------- Públicos ----------
 
@@ -32,4 +32,13 @@ export async function cambiarActivo(id: string, activo: boolean): Promise<Plato>
 
 export async function eliminarPlato(id: string): Promise<void> {
   await api.delete(`/platos/${id}`);
+}
+export async function crearPlato(datos: PlatoFormData): Promise<Plato> {
+  const { data } = await api.post<Plato>('/platos', datos);
+  return data;
+}
+
+export async function actualizarPlato(id: string, datos: PlatoFormData): Promise<Plato> {
+  const { data } = await api.put<Plato>(`/platos/${id}`, datos);
+  return data;
 }
