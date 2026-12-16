@@ -20,3 +20,14 @@ export interface Plato {
 }
 
 export type EstadoFiltro = 'todos' | 'activos' | 'inactivos';
+
+export interface PlatoFormData {
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  categoria: string;
+  imagenUrl: string;
+  disponible: boolean;
+  destacado: boolean;
+  dias: Dia[];
+}
