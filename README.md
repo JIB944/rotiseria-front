@@ -1,75 +1,93 @@
-# React + TypeScript + Vite
+# Rotisería online · Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web de una rotisería: muestra el menú del día y tiene un panel privado para que el administrador gestione los platos.
+Es el frontend del trabajo final; la API está en [rotiseria-api](https://github.com/JIB944/rotiseria-api).
 
-Currently, two official plugins are available:
+| | URL |
+| --- | --- |
+| Frontend en producción | https://rotiseria-front.vercel.app |
+| API | https://rotiseria-api.vercel.app |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tecnologías
 
-## React Compiler
+- **React** con **TypeScript**, armado con **Vite**
+- **Tailwind CSS** para los estilos (Flexbox y Grid)
+- **React Router** para las rutas públicas y privadas
+- **Redux Toolkit** para la sesión del usuario
+- **React Hook Form + Joi** para validar los formularios
+- **Axios** para hablar con la API, con el token agregado automáticamente
+- **ESLint** para revisar el código
+- Despliegue en **Vercel**, con deploy automático desde `main` y Preview por pull request
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Rutas
 
-## Expanding the ESLint configuration
+| Ruta | Acceso | Qué muestra |
+| --- | --- | --- |
+| `/` | Pública | Menú con los platos activos, traídos de la API |
+| `/login` | Pública | Formulario de ingreso con validaciones |
+| `/admin/platos` | Privada | Lista de todos los platos: agotar, dar de baja, restaurar, eliminar |
+| `/admin/platos/nuevo` | Privada | Alta de un plato |
+| `/admin/platos/:id/editar` | Privada | Modificación de un plato |
+| cualquier otra | Pública | Página "no encontrada" |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Si alguien entra a una ruta privada sin haber iniciado sesión, `PrivateRoute` lo manda a `/login`. Al cerrar sesión vuelve al menú público.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Cómo viajan los datos
 
 ```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+Página → servicio (src/services) → Axios (agrega el token) → API → MongoDB
+   ↑                                                              │
+   └──────────── la respuesta actualiza el estado y la vista ─────┘
 ```
+
+Todo cambio hecho en el panel (alta, edición, agotado, baja lógica o física) se guarda en la base, y el menú público lo muestra la próxima vez que se carga.
+
+Si la API responde 401 (token vencido o inválido), Axios borra la sesión y redirige a `/login`.
+
+## Carpetas
+
+| Carpeta | Responsabilidad |
+| --- | --- |
+| `src/api` | Instancia de Axios con la URL de la API y los interceptores |
+| `src/services` | Funciones que llaman a cada endpoint |
+| `src/store` | Store de Redux y el slice de autenticación |
+| `src/types` | Tipos de TypeScript de platos, categorías y usuario |
+| `src/validations` | Esquemas Joi del login y del formulario de platos |
+| `src/routes` | `PrivateRoute`, que protege el panel |
+| `src/layouts` | Estructura común de las páginas públicas y del panel |
+| `src/components` | Tarjeta de plato, formulario y modal de confirmación |
+| `src/pages` | Las pantallas: menú, login, panel y "no encontrada" |
+| `src/utils` | Sesión en `localStorage`, formato de precios y mensajes de error |
+
+## Correr el proyecto en local
+
+Requisitos: Node.js (LTS) y la API corriendo (en local o en Vercel).
+
+```bash
+git clone https://github.com/JIB944/rotiseria-front.git
+cd rotiseria-front
+npm install
+```
+
+Crear un archivo `.env`:
+
+| Variable | Valor |
+| --- | --- |
+| `VITE_API_URL` | `http://localhost:3000/api` en local, o `https://rotiseria-api.vercel.app/api` |
+
+Las variables `VITE_` quedan visibles en el navegador, así que nunca llevan contraseñas ni claves.
+
+| Script | Qué hace |
+| --- | --- |
+| `npm run dev` | Levanta la app en http://localhost:5173 |
+| `npm run build` | Revisa los tipos y genera la versión de producción |
+| `npm run lint` | Revisa el código con ESLint |
+| `npm run preview` | Sirve localmente la versión ya compilada |
+
+## Usuario de prueba
+
+Las credenciales del administrador se entregan por el canal de la entrega, para no publicarlas en un repositorio público.
+
+## Autor
+
+Bacella Juan Ignacio · Proyecto Final Metodologías y Desarrollo Web
